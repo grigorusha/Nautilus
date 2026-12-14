@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nautilus · Симулятор головоломок 2.18</title>
+<title>Nautilus · Симулятор головоломок 2.17</title>
 <style>
 *{box-sizing:border-box} :root{--ink:#172838;--dim:#617384;--line:#dce4e8;--accent:#087f77;--pale:#e6f5f2;--paper:#fff;--bg:#f4f6f7}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
@@ -279,7 +279,7 @@ html[lang=en] #manual>p,html[lang=ru] #enGuide{display:none}
 </head>
 <body>
 <header>
-<div class="brand row"><svg viewBox="0 0 40 40" style="stroke:none"><circle cx="20" cy="20" r="20" fill="#087f77"/><path d="M37 24C30 39 8 35 6 21C4 6 27 1 31 16C34 28 16 33 13 22C11 14 22 11 24 18C25 22 21 24 19 21" stroke="white" stroke-width="2.4"/><path d="M8 14l6 3M14 8l3 6M22 7l-1 7M29 12l-5 5M31 20l-5 1M9 29l5-5M18 34l2-5M29 32l-3-5" stroke="white" stroke-width="1.5"/></svg>Nautilus<small>Симулятор головоломок · v2.18</small></div>
+<div class="brand row"><svg viewBox="0 0 40 40" style="stroke:none"><circle cx="20" cy="20" r="20" fill="#087f77"/><path d="M37 24C30 39 8 35 6 21C4 6 27 1 31 16C34 28 16 33 13 22C11 14 22 11 24 18C25 22 21 24 19 21" stroke="white" stroke-width="2.4"/><path d="M8 14l6 3M14 8l3 6M22 7l-1 7M29 12l-5 5M31 20l-5 1M9 29l5-5M18 34l2-5M29 32l-3-5" stroke="white" stroke-width="1.5"/></svg>Nautilus<small>Симулятор головоломок · v2.17</small></div>
 <div class="row"><button id="lang" aria-label="Switch language"><b>RU</b> / <b>EN</b></button><button id="help" class="plain help" aria-label="Как играть" data-i="help"><span>Как играть</span></button>
 </div></header>
 <main>
@@ -2868,19 +2868,12 @@ const Solid=(()=>{
     // In a radial plane the circle is tangent to the rotation axis.
     // The second layer supplies the lower semicircle.
     for(let i=0;i<=36;i++){
-     const inner=Math.acos(1-2*.207/R);
-     const a=inner+(pi-inner)*i/36;
+     const a=pi*i/36;
      let rho=.5*R*(1-cos(a)),z=.5*R*sin(a);
      if(p.hub){
-      // Concave axial seat, rounded lip and straight concealed shaft.
-      if(i<=24){
-       const t=i/24;
-       rho=.19*t;z=.235+.145*(1-Math.sqrt(1-.94*t*t));
-      }else if(i<=34){
-       const angle=Math.atan(.145*.94/.19/Math.sqrt(.06)),t=angle*(i-34)/10;
-       const r=.017/(1-cos(angle));
-       rho=.207-r*(1-cos(t));z=.235+.145*(1-Math.sqrt(.06))-r*(sin(angle)+sin(t));
-      }else z=i===35?.26:0,rho=.207;
+      // A rounded white spindle fills the central recess.
+      const t=pi*.5*i/36;
+      rho=.207*sin(t);z=.434*Math.pow(max(0,cos(t)),.48);
      }
      out.push([rho*x,rho*y,i===36?0:z]);
     }
@@ -2910,21 +2903,13 @@ const Solid=(()=>{
    const js=[];
    for(let j=j0;j<=j1;j++)if(j-j0<2||j1-j<2||j%2===0)js.push(j);
    const columns=js.map(column);
-   if(spiral&&!p.hub){
-   for(let k=1;k<columns.length;k++){
-    const a=columns[k-1][0],b=columns[k][0],f=(js[k-1]+js[k])*.5*deg;
-    const v=t=>vertex(t,[-cos(f),-sin(f),0],p.color,.8);
-    quad(v(a),v(b),v([b[0],b[1],0]),v([a[0],a[1],0]));
-   }
-  }
-
    function patch(start,end,color){
     let prev=null;
     for(let k=0;k<js.length;k++){
      const points=columns[k],left=columns[max(0,k-1)],right=columns[min(js.length-1,k+1)],row=[];
      for(let i=start;i<=end;i++){
       const lo=max(0,i-1),hi=min(stop,i+1),ii=max(1,i);
-      let n=i===0&&(!spiral||p.hub)?[0,0,1]:norm(points[lo],points[hi],left[ii],right[ii]);
+      let n=i===0?[0,0,1]:norm(points[lo],points[hi],left[ii],right[ii]);
       const side=js[k]===0?-1:js[k]===p.w?1:0;
       if(side&&!p.hub){
        const angle=js[k]*deg,roll=side*(i===0?0:.32);
@@ -2932,7 +2917,7 @@ const Solid=(()=>{
       }
       let ao=side&&!p.hub?.89:1;
       if(i===stop&&!single)ao*=.75;
-      if(spiral)ao*=p.hub?.64+.36*min(1,i/26):.72+.28*min(1,i/9);
+      if(spiral&&!p.hub)ao*=.72+.28*min(1,i/9);
       row[i]=vertex(points[i],n,color,ao);
       if(prev&&i>start)quad(prev[i-1],prev[i],row[i],row[i-1]);
      }
